@@ -27,7 +27,7 @@ IN_T, IN_B = BOX_T-PAD, BOX_B+PAD
 # ---------- logo (réduit, centré) ----------
 LOGO_H = 17*mm
 logo_w = LOGO_H * 863/833
-c.drawImage("logo_ph_clean.png", PAGE_W/2 - logo_w/2, IN_T - LOGO_H,
+c.drawImage("logo-philip-hanquet.png", PAGE_W/2 - logo_w/2, IN_T - LOGO_H,
             width=logo_w, height=LOGO_H, preserveAspectRatio=True, mask='auto')
 
 # ---------- titre ----------
