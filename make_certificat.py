@@ -1,8 +1,35 @@
 # -*- coding: utf-8 -*-
+import os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib.colors import black, Color
 from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
+
+def find_font(names):
+    here = os.path.dirname(os.path.abspath(__file__))
+    dirs = [os.path.join(here, "fonts"),
+            os.path.join(os.path.dirname(here), "fonts"),
+            r"C:\Windows\Fonts",
+            "/Library/Fonts", "/System/Library/Fonts",
+            "/usr/share/fonts"]
+    for d in dirs:
+        for n in names:
+            p = os.path.join(d, n)
+            if os.path.isfile(p):
+                return p
+    return None
+
+REG = find_font(["calibri.ttf", "Calibri.ttf", "CALIBRI.TTF"])
+BOLD = find_font(["calibrib.ttf", "Calibrib.ttf", "CALIBRIB.TTF"])
+if REG and BOLD:
+    pdfmetrics.registerFont(TTFont("Certif", REG))
+    pdfmetrics.registerFont(TTFont("Certif-Bold", BOLD))
+    F, FB = "Certif", "Certif-Bold"
+else:
+    F, FB = "Helvetica", "Helvetica-Bold"
 
 PAGE_W, PAGE_H = A4  # 210 x 297 mm
 M = 18*mm
@@ -17,14 +44,14 @@ c = canvas.Canvas("Certificat_authenticite_Philip_Hanquet.pdf", pagesize=A4)
 c.setTitle("Certificat d'authenticité — Philip Hanquet, sculpteur")
 
 # ---------- logo en haut à gauche ----------
-c.drawImage("logo_ph_new_clean.png", M, TOP - LOGO_H, width=LOGO_W, height=LOGO_H,
+c.drawImage("logo-philip-hanquet.png", M, TOP - LOGO_H, width=LOGO_W, height=LOGO_H,
             preserveAspectRatio=True, mask='auto')
 
 # ---------- titre ----------
 c.setFillColor(black)
-c.setFont("Helvetica-Bold", 16)
+c.setFont(FB, 16)
 c.drawString(M, TOP - LOGO_H - 11*mm, "CERTIFICAT  D’AUTHENTICITÉ")
-c.setFont("Helvetica", 8)
+c.setFont(F, 8)
 c.setFillColor(GREY)
 c.drawString(M, TOP - LOGO_H - 15.5*mm, "Document à conserver")
 c.drawRightString(PAGE_W - M, TOP - LOGO_H - 15.5*mm, "Philip Hanquet — Sculpteur")
@@ -41,7 +68,7 @@ COL_L_W = COL_R_X - 8*mm - M
 COL_R_W = PAGE_W - M - COL_R_X
 
 y_head = y_rule - 9*mm
-c.setFont("Helvetica-Bold", 8.5)
+c.setFont(FB, 8.5)
 c.setFillColor(black)
 c.drawString(M, y_head, "L’ARTISTE")
 c.drawString(COL_R_X, y_head, "L’ŒUVRE")
@@ -51,7 +78,7 @@ c.line(M, y_head - 2.2*mm, M + COL_L_W, y_head - 2.2*mm)
 c.line(COL_R_X, y_head - 2.2*mm, COL_R_X + COL_R_W, y_head - 2.2*mm)
 
 def label(x, yy, txt):
-    c.setFont("Helvetica", 6.5)
+    c.setFont(F, 6.5)
     c.setFillColor(GREY)
     c.drawString(x, yy, txt)
 
@@ -66,12 +93,12 @@ def field(x, w, txt, yy, gap=12.5*mm):
 yy = y_head - 8*mm
 label(M, yy, "NOM DE L’ARTISTE")
 c.setFillColor(black)
-c.setFont("Helvetica-Bold", 11)
+c.setFont(FB, 11)
 c.drawString(M, yy - 7*mm, "Philip Hanquet")
 yy -= 14*mm
 
 label(M, yy, "ATTESTATION")
-c.setFont("Helvetica", 8.5)
+c.setFont(F, 8.5)
 c.setFillColor(black)
 c.drawString(M, yy - 5*mm, "J’atteste que l’œuvre décrite ci-contre")
 yy -= 4*mm
@@ -88,7 +115,7 @@ for t in ["TITRE DE L’ŒUVRE", "DIMENSIONS (H × L × P)", "TECHNIQUE", "MATÉ
 yy = field(COL_R_X, COL_R_W, "DATE DE CRÉATION", yy, gap=13*mm)
 
 label(COL_R_X, yy, "NATURE DE L’ŒUVRE")
-c.setFont("Helvetica-Bold", 9)
+c.setFont(FB, 9)
 c.setFillColor(black)
 c.drawString(COL_R_X, yy - 5.5*mm, "PIÈCE UNIQUE")
 yy -= 11*mm
@@ -100,4 +127,4 @@ c.line(M, yy + 2*mm, PAGE_W - M, yy + 2*mm)
 
 c.showPage()
 c.save()
-print("PDF généré")
+print("PDF généré avec", F)
